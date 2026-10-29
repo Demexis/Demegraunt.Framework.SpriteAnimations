@@ -1,0 +1,8 @@
+is_global = true
+build_property.UnityEnableAutoStaticsCleanupCodeGen = true
+build_property.UnityEnableAutoStaticsCleanupAnalysis = true
+dotnet_diagnostic.UAL0010.severity = warning
+dotnet_diagnostic.UAL0011.severity = warning
+dotnet_diagnostic.UAL0012.severity = warning
+dotnet_diagnostic.UAL0013.severity = warning
+dotnet_diagnostic.UAL0014.severity = warning
