@@ -7,5 +7,8 @@ namespace Demegraunt.Framework {
         string AnimationName { get; }
         bool Loop { get; }
         float Speed { get; }
+        SpriteAnimationNextMode NextMode { get; }
+        string NextAnimationName { get; }
+        SpriteAnimationContainer NextAnimationContainer { get; }
     }
 }

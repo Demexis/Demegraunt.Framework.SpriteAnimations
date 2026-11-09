@@ -24,7 +24,9 @@ namespace Demegraunt.Framework {
             Playback.Update(deltaTime * Speed);
 
             if (Playback.Finished) {
+                var finishedAnimation = Playback.animation;
                 Playback = null;
+                PlayNext(finishedAnimation);
             }
         }
 
@@ -60,5 +62,24 @@ namespace Demegraunt.Framework {
         }
 
         public float GetCurrentAnimationTime => Playback?.GetTotalTime() ?? 0;
+
+        private void PlayNext([CanBeNull] ISpriteAnimation finishedAnimation) {
+            if (finishedAnimation == null) {
+                return;
+            }
+
+            switch (finishedAnimation.NextMode) {
+                case SpriteAnimationNextMode.ByName:
+                    if (!string.IsNullOrEmpty(finishedAnimation.NextAnimationName)) {
+                        Play(finishedAnimation.NextAnimationName, Speed);
+                    }
+                    break;
+                case SpriteAnimationNextMode.ByContainer:
+                    if (finishedAnimation.NextAnimationContainer != null) {
+                        Play(finishedAnimation.NextAnimationContainer.SpriteAnimation, Speed);
+                    }
+                    break;
+            }
+        }
     }
 }

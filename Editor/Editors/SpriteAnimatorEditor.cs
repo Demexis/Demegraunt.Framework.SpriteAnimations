@@ -1,15 +1,32 @@
 ﻿using UnityEditor;
+using UnityEditor.UIElements;
+using UnityEngine.UIElements;
 
 namespace Demegraunt.Framework.Editor {
     [CustomEditor(typeof(SpriteAnimator))]
     internal sealed class SpriteAnimatorEditor : UnityEditor.Editor {
-        public override void OnInspectorGUI() {
-            DrawDefaultInspector();
+        private const long DEBUG_REFRESH_INTERVAL_MS = 100;
+
+        public override VisualElement CreateInspectorGUI() {
+            var root = new VisualElement();
+            InspectorElement.FillDefaultInspector(root, serializedObject, this);
 
             var spriteAnimator = (SpriteAnimator)target;
-            var debugString = GetDebugString(spriteAnimator);
+            var debugField = new TextField("Debug") {
+                isReadOnly = true,
+                multiline = true,
+                value = GetDebugString(spriteAnimator)
+            };
+            debugField.AddToClassList(TextField.alignedFieldUssClassName);
+            root.Add(debugField);
 
-            EditorGUILayout.LabelField("Debug", debugString);
+            root.schedule.Execute(() => {
+                if (spriteAnimator != null) {
+                    debugField.SetValueWithoutNotify(GetDebugString(spriteAnimator));
+                }
+            }).Every(DEBUG_REFRESH_INTERVAL_MS);
+
+            return root;
         }
 
         private string GetDebugString(SpriteAnimator spriteAnimator) {
@@ -24,7 +41,7 @@ namespace Demegraunt.Framework.Editor {
                 str += $"\nPlayback timer: {spriteAnimator.SpriteAnimationPlayer.Playback.Timer}";
                 str += $"\nFrames count: {spriteAnimator.SpriteAnimationPlayer.Playback.animation.FrameSprites?.Count}";
             }
-                
+
             return str;
         }
     }

@@ -10,6 +10,9 @@ namespace Demegraunt.Framework {
         [field: SerializeField] public string AnimationName { get; set; }
         [field: SerializeField] public bool Loop { get; set; }
         [field: SerializeField] public float Speed { get; set; } = 1;
+        [field: SerializeField] public SpriteAnimationNextMode NextMode { get; set; }
+        [field: SerializeField] public string NextAnimationName { get; set; }
+        [field: SerializeField] public SpriteAnimationContainer NextAnimationContainer { get; set; }
         
         public float GetAnimationLength() {
             if (FrameSprites == null) {
