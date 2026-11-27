@@ -15,15 +15,22 @@ namespace Demegraunt.Framework {
         [field: SerializeField] public SpriteAnimationContainer NextAnimationContainer { get; set; }
         
         public float GetAnimationLength() {
-            if (FrameSprites == null) {
+            return GetAnimationLength(FrameSprites?.Count ?? 0, Speed);
+        }
+
+        /// <summary>
+        /// Seconds one pass over <paramref name="frameCount"/> frames takes at <paramref name="speed"/>.
+        /// </summary>
+        public static float GetAnimationLength(int frameCount, float speed) {
+            if (frameCount == 0) {
                 return 0;
             }
-            
-            if (Speed.IsApproximately(0)) {
+
+            if (speed.IsApproximately(0)) {
                 return float.MaxValue;
             }
-                
-            return SpritePlayback.ONE_FRAME_TIME * FrameSprites.Count / Speed;
+
+            return SpritePlayback.ONE_FRAME_TIME * frameCount / speed;
         }
     }
 }

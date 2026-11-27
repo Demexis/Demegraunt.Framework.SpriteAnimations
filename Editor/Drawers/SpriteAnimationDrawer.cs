@@ -1,11 +1,13 @@
 ﻿using UnityEditor;
 using UnityEditor.UIElements;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Demegraunt.Framework.Editor {
     /// <summary>
     /// Shows next animation settings only when they can take effect: for non-looping animations,
     /// and only the field that matches the selected <see cref="SpriteAnimationNextMode"/>.
+    /// Also shows the length of one pass in seconds, taking the animation speed into account.
     /// </summary>
     [CustomPropertyDrawer(typeof(SpriteAnimation))]
     internal sealed class SpriteAnimationDrawer : PropertyDrawer {
@@ -20,7 +22,9 @@ namespace Demegraunt.Framework.Editor {
         public override VisualElement CreatePropertyGUI(SerializedProperty property) {
             var foldout = CreateFoldout(property.Copy());
 
+            var frameSprites = property.FindPropertyRelative(FrameSpritesPath);
             var loop = property.FindPropertyRelative(LoopPath);
+            var speed = property.FindPropertyRelative(SpeedPath);
             var nextMode = property.FindPropertyRelative(NextModePath);
 
             var loopField = new PropertyField(loop);
@@ -28,10 +32,13 @@ namespace Demegraunt.Framework.Editor {
             var nextNameField = new PropertyField(property.FindPropertyRelative(NextAnimationNamePath));
             var nextContainerField = new PropertyField(property.FindPropertyRelative(NextAnimationContainerPath));
 
-            foldout.Add(new PropertyField(property.FindPropertyRelative(FrameSpritesPath)));
+            var lengthLabel = new Label(GetLengthString(frameSprites, speed));
+
+            foldout.Add(new PropertyField(frameSprites));
             foldout.Add(new PropertyField(property.FindPropertyRelative(AnimationNamePath)));
             foldout.Add(loopField);
-            foldout.Add(new PropertyField(property.FindPropertyRelative(SpeedPath)));
+            foldout.Add(new PropertyField(speed));
+            foldout.Add(lengthLabel);
             foldout.Add(nextModeField);
             foldout.Add(nextNameField);
             foldout.Add(nextContainerField);
@@ -39,6 +46,11 @@ namespace Demegraunt.Framework.Editor {
             loopField.RegisterValueChangeCallback(_ => RefreshVisibility());
             nextModeField.RegisterValueChangeCallback(_ => RefreshVisibility());
             RefreshVisibility();
+
+            // Sprites added to the list change only its size, so the whole object is tracked.
+            lengthLabel.TrackSerializedObjectValue(property.serializedObject, _ => {
+                lengthLabel.text = GetLengthString(frameSprites, speed);
+            });
 
             return foldout;
 
@@ -67,6 +79,20 @@ namespace Demegraunt.Framework.Editor {
             });
 
             return foldout;
+        }
+
+        private static string GetLengthString(SerializedProperty frameSprites, SerializedProperty speed) {
+            if (frameSprites.hasMultipleDifferentValues || speed.hasMultipleDifferentValues) {
+                return "Length: —";
+            }
+
+            var frameCount = frameSprites.arraySize;
+            if (frameCount > 0 && Mathf.Approximately(speed.floatValue, 0f)) {
+                return "Length: ∞ (speed is 0)";
+            }
+
+            var length = SpriteAnimation.GetAnimationLength(frameCount, speed.floatValue);
+            return $"Length: {length:F3} s ({frameCount} frames)";
         }
 
         private static void SetVisible(VisualElement element, bool isVisible) {
