@@ -32,5 +32,16 @@ namespace Demegraunt.Framework {
 
             return SpritePlayback.ONE_FRAME_TIME * frameCount / speed;
         }
+
+        public float GetFramesPerSecond() {
+            return GetFramesPerSecond(Speed);
+        }
+
+        /// <summary>
+        /// How many frames per second the animation plays at <paramref name="speed"/>.
+        /// </summary>
+        public static float GetFramesPerSecond(float speed) {
+            return speed / SpritePlayback.ONE_FRAME_TIME;
+        }
     }
 }

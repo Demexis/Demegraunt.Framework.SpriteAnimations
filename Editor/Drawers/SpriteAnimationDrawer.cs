@@ -7,7 +7,7 @@ namespace Demegraunt.Framework.Editor {
     /// <summary>
     /// Shows next animation settings only when they can take effect: for non-looping animations,
     /// and only the field that matches the selected <see cref="SpriteAnimationNextMode"/>.
-    /// Also shows the length of one pass in seconds, taking the animation speed into account.
+    /// Also shows the playback FPS and the length of one pass in seconds, taking the animation speed into account.
     /// </summary>
     [CustomPropertyDrawer(typeof(SpriteAnimation))]
     internal sealed class SpriteAnimationDrawer : PropertyDrawer {
@@ -32,12 +32,14 @@ namespace Demegraunt.Framework.Editor {
             var nextNameField = new PropertyField(property.FindPropertyRelative(NextAnimationNamePath));
             var nextContainerField = new PropertyField(property.FindPropertyRelative(NextAnimationContainerPath));
 
+            var fpsLabel = new Label(GetFpsString(speed));
             var lengthLabel = new Label(GetLengthString(frameSprites, speed));
 
             foldout.Add(new PropertyField(frameSprites));
             foldout.Add(new PropertyField(property.FindPropertyRelative(AnimationNamePath)));
             foldout.Add(loopField);
             foldout.Add(new PropertyField(speed));
+            foldout.Add(fpsLabel);
             foldout.Add(lengthLabel);
             foldout.Add(nextModeField);
             foldout.Add(nextNameField);
@@ -49,6 +51,7 @@ namespace Demegraunt.Framework.Editor {
 
             // Sprites added to the list change only its size, so the whole object is tracked.
             lengthLabel.TrackSerializedObjectValue(property.serializedObject, _ => {
+                fpsLabel.text = GetFpsString(speed);
                 lengthLabel.text = GetLengthString(frameSprites, speed);
             });
 
@@ -79,6 +82,14 @@ namespace Demegraunt.Framework.Editor {
             });
 
             return foldout;
+        }
+
+        private static string GetFpsString(SerializedProperty speed) {
+            if (speed.hasMultipleDifferentValues) {
+                return "FPS: —";
+            }
+
+            return $"FPS: {SpriteAnimation.GetFramesPerSecond(speed.floatValue):0.##}";
         }
 
         private static string GetLengthString(SerializedProperty frameSprites, SerializedProperty speed) {
