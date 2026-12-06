@@ -10,7 +10,12 @@ namespace Demegraunt.Framework {
         [field: SerializeField] public List<SpriteAnimation> Animations { get; set; } = new();
         [field: SerializeField] public List<SpriteAnimationContainer> AnimationContainers { get; set; } = new();
         [field: SerializeField] public float Speed { get; set; } = 1f;
-        
+
+        /// <summary>
+        /// Animation played from the start each time the component is enabled, like an Animator's default state. Empty plays nothing.
+        /// </summary>
+        [field: SerializeField] public string DefaultAnimationName { get; set; }
+
         [field: SerializeField] public bool BindSpriteRenderer { get; set; } = true;
         [field: SerializeField] public UnityEvent<Sprite> OnSpriteChanged { get; set; } = new();
         
@@ -25,6 +30,12 @@ namespace Demegraunt.Framework {
             spriteAnimationPlayer.SpriteChanged += PlayerOnSpriteChanged;
         }
         
+        private void OnEnable() {
+            if (!string.IsNullOrEmpty(DefaultAnimationName)) {
+                Play(DefaultAnimationName);
+            }
+        }
+
         private void OnDestroy() {
             if (spriteAnimationPlayer != null) {
                 spriteAnimationPlayer.SpriteChanged -= PlayerOnSpriteChanged;
